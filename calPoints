@@ -1,0 +1,19 @@
+
+class Solution(object):
+    def calPoints(self, operations):
+        ans = []
+
+        for operation in operations:
+            if operation not in ["C", "D", "+"]:
+                ans.append(int(operation))
+
+            elif operation == "C":
+                ans.pop()
+
+            elif operation == "D":
+                ans.append(ans[-1] * 2)
+
+            elif operation == "+":
+                ans.append(ans[-1] + ans[-2])
+
+        return sum(ans)
