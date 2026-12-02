@@ -1,0 +1,21 @@
+class Solution(object):
+    def scoreOfParentheses(self, s):
+        """
+        :type s: str
+        :rtype: int
+        """
+        l = 0
+        prev = ""
+        res = 0
+
+        for cur in s:
+            if cur == "(": l +=1
+            else: l -= 1
+
+            if prev == "(" and cur == ")":
+                res += 2 ** l
+            prev = cur
+
+        return res
+            
+        
