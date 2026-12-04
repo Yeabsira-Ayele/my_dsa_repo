@@ -1,0 +1,23 @@
+class Solution(object):
+    def removeDuplicateLetters(self, s):
+        last_index = {}
+
+        for ind , ch in enumerate(s):
+            last_index[ch] = ind
+
+        
+        stack = []
+        seen = set()
+
+        for ind , char in enumerate(s):
+
+            if char in seen:
+                continue
+            
+            while stack and char < stack[-1] and last_index[stack[-1]] > ind:
+                removed = stack.pop()
+                seen.remove(removed)
+
+            stack.append(char)
+            seen.add(char)
+        return ''.join(stack)
