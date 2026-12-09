@@ -1,0 +1,31 @@
+from typing import List
+
+class Solution:
+    def shortestSubarray(self, nums: List[int], k: int) -> int:
+        n = len(nums)
+
+        # running totals notebook
+        prefix = [0] * (n + 1)
+        for i in range(n):
+            prefix[i + 1] = prefix[i] + nums[i]
+
+        queue = [0] * (n + 1)   # the line of starting spots
+        head = 0                # front of the line
+        tail = 0                # one past the back of the line
+        best = n + 1            # "infinity"
+
+        for b in range(n + 1):
+            # Front door: winner found, front kid leaves
+            while head < tail and prefix[b] - prefix[queue[head]] >= k:
+                best = min(best, b - queue[head])
+                head += 1
+
+            # Back door: kick out kids with bigger-or-equal totals
+            while head < tail and prefix[b] <= prefix[queue[tail - 1]]:
+                tail -= 1
+
+            # New kid joins the back
+            queue[tail] = b
+            tail += 1
+
+        return best if best <= n else -1
