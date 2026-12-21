@@ -1,0 +1,19 @@
+
+class Solution:
+    def goodNodes(self, root):
+        
+        def inordertraversal(root , stack , max_so_far):
+            if not root :
+                return
+            if root.val >= max_so_far:
+                stack.append(root.val)
+                max_so_far = root.val
+            inordertraversal(root.left , stack ,  max_so_far)
+            inordertraversal(root.right , stack , max_so_far)
+            
+            
+        
+
+        stack = []
+        inordertraversal(root , stack , root.val)
+        return len(stack) 
