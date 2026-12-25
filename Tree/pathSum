@@ -1,0 +1,76 @@
+from collections import defaultdict, deque
+from typing import Optional
+
+
+class TreeNode:
+    def __init__(
+        self,
+        val: int = 0,
+        left: Optional["TreeNode"] = None,
+        right: Optional["TreeNode"] = None,
+    ):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+class Solution:
+    def pathSum(self, root: Optional[TreeNode], targetSum: int) -> int:
+        prefix_sums = defaultdict(int)
+        prefix_sums[0] = 1  # Base case for paths starting at root
+
+        def dfs(node: Optional[TreeNode], curr_sum: int) -> int:
+            if not node:
+                return 0
+
+            curr_sum += node.val
+            # Count how many ancestor prefix sums leave a subpath equal to targetSum
+            count = prefix_sums[curr_sum - targetSum]
+
+            # Record current prefix sum for descendants
+            prefix_sums[curr_sum] += 1
+
+            count += dfs(node.left, curr_sum)
+            count += dfs(node.right, curr_sum)
+
+            # Remove current prefix sum before returning to parent (backtrack)
+            prefix_sums[curr_sum] -= 1
+            return count
+
+        return dfs(root, 0)
+
+
+# --- Helper to build a binary tree from LeetCode's level-order list ---
+def build_tree(values: list[Optional[int]]) -> Optional[TreeNode]:
+    if not values or values[0] is None:
+        return None
+    root = TreeNode(values[0])
+    queue = deque([root])
+    i = 1
+    while queue and i < len(values):
+        node = queue.popleft()
+        if i < len(values) and values[i] is not None:
+            node.left = TreeNode(values[i])
+            queue.append(node.left)
+        i += 1
+        if i < len(values) and values[i] is not None:
+            node.right = TreeNode(values[i])
+            queue.append(node.right)
+        i += 1
+    return root
+
+
+if __name__ == "__main__":
+    sol = Solution()
+
+    # Example 1 -> Expected: 3
+    t1 = build_tree([10, 5, -3, 3, 2, None, 11, 3, -2, None, 1])
+    print("Example 1:", sol.pathSum(t1, 8))
+
+    # Example 2 -> Expected: 3
+    t2 = build_tree([5, 4, 8, 11, None, 13, 4, 7, 2, None, None, 5, 1])
+    print("Example 2:", sol.pathSum(t2, 22))
+
+    # Edge case: targetSum = 0 with single node [1] -> Expected: 0
+    t3 = build_tree([1])
+    print("Target 0 edge case:", sol.pathSum(t3, 0))
